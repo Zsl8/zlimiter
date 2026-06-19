@@ -1,0 +1,228 @@
+<UserControl x:Class="ZLimiter.UI.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ZLimiter.UI.ViewModels"
+             xmlns:ctl="clr-namespace:ZLimiter.UI.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,18,24,18" MaxWidth="740" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource Heading}" />
+            <TextBlock Text="Preferences are saved instantly." Style="{StaticResource SubText}" Margin="0,0,0,16" />
+
+            <!-- General -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="General" Style="{StaticResource Title}" Margin="0,0,0,14" />
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Start with Windows" FontWeight="SemiBold" />
+                            <TextBlock Text="Launch ZLimiter automatically at sign-in." Style="{StaticResource SubText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center"
+                                      IsChecked="{Binding StartWithWindows}" />
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource BorderBrush2}" Margin="0,0,0,12" />
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Run minimized to tray" FontWeight="SemiBold" />
+                            <TextBlock Text="Closing the window hides it to the system tray instead of exiting." Style="{StaticResource SubText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center"
+                                      IsChecked="{Binding MinimizeToTray}" />
+                    </Grid>
+                    <Border Height="1" Background="{DynamicResource BorderBrush2}" Margin="0,0,0,12" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Start minimized" FontWeight="SemiBold" />
+                            <TextBlock Text="Open straight to the tray on launch." Style="{StaticResource SubText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center"
+                                      IsChecked="{Binding StartMinimized}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Appearance -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Appearance" Style="{StaticResource Title}" Margin="0,0,0,14" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Dark mode" FontWeight="SemiBold" />
+                            <TextBlock Text="Switch between the dark and light themes." Style="{StaticResource SubText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center"
+                                      IsChecked="{Binding IsDarkTheme}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Speed display -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Speed display" Style="{StaticResource Title}" Margin="0,0,0,6" />
+                    <TextBlock Text="Choose how speeds and limits are shown. 1 byte = 8 bits, so the same connection reads as e.g. 1 MB/s or 8 Mbps."
+                               Style="{StaticResource SubText}" Margin="0,0,0,12" TextWrapping="Wrap" />
+                    <ComboBox Width="360" HorizontalAlignment="Left"
+                              ItemsSource="{Binding SpeedModes}"
+                              SelectedIndex="{Binding SelectedSpeedModeIndex}" />
+                    <TextBlock Text="Limits are stored internally in bytes/second, so switching units never changes the actual cap."
+                               Style="{StaticResource SubText}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Connection history -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Connection history" Style="{StaticResource Title}" Margin="0,0,0,6" />
+                    <TextBlock Text="Connection history and the event log are stored locally on this PC. Older entries are removed automatically."
+                               Style="{StaticResource SubText}" Margin="0,0,0,14" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <TextBlock Text="Keep history for" VerticalAlignment="Center" />
+                        <TextBox Width="70" Margin="10,0,8,0"
+                                 Text="{Binding HistoryRetentionDays, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="days" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource DangerButton}" Content="Clear history now"
+                                Command="{Binding ClearHistoryCommand}" />
+                        <TextBlock Text="{Binding HistoryStatus}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                   Style="{StaticResource SubText}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Ask mode -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Ask before new apps connect" Style="{StaticResource Title}" />
+                            <TextBlock Text="Interactive firewall: prompt when an app with no rule first connects." Style="{StaticResource SubText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" IsChecked="{Binding AskModeEnabled}" />
+                    </Grid>
+                    <TextBlock Text="Off by default. While a prompt is waiting, the app's traffic is held/blocked. If you don't answer within the timeout, the default action applies. Always-allow / always-block choices are saved as rules and appear on the Rules page."
+                               Style="{StaticResource SubText}" Margin="0,0,0,14" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Timeout" VerticalAlignment="Center" />
+                        <TextBox Width="60" Margin="10,0,6,0" Text="{Binding AskTimeoutText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="seconds" VerticalAlignment="Center" Margin="0,0,18,0" />
+                        <TextBlock Text="Default on timeout" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <ComboBox Width="130" ItemsSource="{Binding AskDefaultOptions}" SelectedIndex="{Binding AskDefaultIndex}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- GeoIP -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="Location (GeoIP)" Style="{StaticResource Title}" />
+                            <TextBlock Text="Show the country/city of remote IPs in Connections." Style="{StaticResource SubText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" IsChecked="{Binding GeoIpEnabled}" />
+                    </Grid>
+                    <TextBlock Text="Optional and off by default. When enabled, public remote IP addresses are looked up via the free ip-api.com service and the result is cached locally, so each address is only sent once. Private and loopback addresses are never sent. Lookups run in the background and never affect live monitoring."
+                               Style="{StaticResource SubText}" Margin="0,0,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Hotkeys -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="Hotkeys" Style="{StaticResource Title}" Margin="0,0,0,6" />
+                    <TextBlock Text="Global keyboard shortcuts. Click a box and press a combination (with at least one modifier). Esc or Backspace clears it. They work even when ZLimiter is in the tray. Selected-app shortcuts act on the highlighted row on the Dashboard."
+                               Style="{StaticResource SubText}" Margin="0,0,0,14" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Hotkeys}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:HotkeyRow}">
+                                <Grid Margin="0,0,0,9">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Label}" VerticalAlignment="Center" />
+                                    <ctl:HotkeyBox Grid.Column="1" Width="210" Gesture="{Binding Gesture, Mode=TwoWay}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button Content="Save hotkeys" Style="{StaticResource AccentButton}" Command="{Binding SaveHotkeysCommand}" />
+                        <TextBlock Text="{Binding HotkeyStatus}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                   Style="{StaticResource SubText}" TextWrapping="Wrap" MaxWidth="360" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- VirusTotal -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                            <TextBlock Text="VirusTotal" Style="{StaticResource Title}" />
+                            <TextBlock Text="Optional reputation check for an app's executable." Style="{StaticResource SubText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" IsChecked="{Binding VirusTotalEnabled}" />
+                    </Grid>
+                    <TextBlock Text="Uses your own API key and only sends a file HASH (SHA-256) - it never uploads files. Get a free key at virustotal.com, then check an app from its info view (Dashboard right-click -> View info)."
+                               Style="{StaticResource SubText}" Margin="0,0,0,12" TextWrapping="Wrap" />
+                    <TextBlock Text="API key" FontWeight="SemiBold" Margin="0,0,0,5" />
+                    <TextBox Text="{Binding VirusTotalApiKey, UpdateSourceTrigger=PropertyChanged}" Tag="Paste your VirusTotal API key" />
+                </StackPanel>
+            </Border>
+
+            <!-- Danger zone -->
+            <Border Style="{StaticResource Card}" BorderBrush="{DynamicResource DangerBrush}">
+                <StackPanel>
+                    <TextBlock Text="Reset" Style="{StaticResource Title}" Foreground="{DynamicResource DangerBrush}" Margin="0,0,0,6" />
+                    <TextBlock Text="Remove every saved limit rule. The engine stops enforcing immediately."
+                               Style="{StaticResource SubText}" Margin="0,0,0,14" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource DangerButton}" Content="Reset all rules"
+                                Command="{Binding ResetRulesCommand}" />
+                        <TextBlock Text="{Binding ResetStatus}" VerticalAlignment="Center" Margin="12,0,0,0"
+                                   Style="{StaticResource SubText}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

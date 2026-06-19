@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    Central product metadata shared by every project in the solution.
+    Bump <Version> here and it flows into all assemblies; the installer reads the
+    same number via its own define (keep installer/zlimiter.iss in sync).
+  -->
+  <PropertyGroup>
+    <Product>ZLimiter</Product>
+    <Company>ZLimiter</Company>
+    <Authors>ZLimiter</Authors>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Copyright>Copyright (c) 2026</Copyright>
+    <NeutralLanguage>en-US</NeutralLanguage>
+  </PropertyGroup>
+</Project>

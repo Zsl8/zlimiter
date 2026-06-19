@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ZLimiter.UI
+    The WPF desktop client. Runs as a NORMAL user (asInvoker). It connects to the
+    privileged service over a named pipe. When the service is not running, the UI
+    offers to start it elevated (UAC prompt).
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>ZLimiter.UI</RootNamespace>
+    <AssemblyName>ZLimiter</AssemblyName>
+    <ApplicationIcon>Assets\zlimiter.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- Ship the icon next to the app so the tray + installer can reuse it. -->
+  <ItemGroup>
+    <Content Include="Assets\zlimiter.ico">
+      <Link>zlimiter.ico</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Brand logo shown in the sidebar + About (WPF resource). -->
+    <Resource Include="Assets\zlimiter-logo.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- MVVM helpers: ObservableObject, RelayCommand, etc. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <!-- System-tray icon support for WPF. -->
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
+    <!-- Icon.ExtractAssociatedIcon for per-process icons (Windows-only). -->
+    <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+    <!-- Query/start the installed Windows service. -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ZLimiter.Core\ZLimiter.Core.csproj" />
+  </ItemGroup>
+
+</Project>

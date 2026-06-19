@@ -1,0 +1,138 @@
+<UserControl x:Class="ZLimiter.UI.Views.RulesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ZLimiter.UI.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:RulesViewModel}">
+
+    <Grid Margin="24,18,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Rules" Style="{StaticResource Heading}" />
+                <TextBlock Text="Saved rules persist across restarts. Scheduled rules are applied by the background service even when this window is closed."
+                           Style="{StaticResource SubText}" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" />
+            </StackPanel>
+            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center"
+                    Command="{Binding RefreshCommand}">
+                <StackPanel Orientation="Horizontal">
+                    <Path Width="15" Height="15" Stretch="Uniform" Stroke="{DynamicResource TextPrimaryBrush}"
+                          StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          VerticalAlignment="Center" Margin="0,0,8,0"
+                          Data="M14,3 V7 H10 M14,7 A6,6 0 1 0 15,11" />
+                    <TextBlock Text="Refresh" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Empty state -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,0"
+                Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,48">
+                <Border Width="72" Height="72" CornerRadius="20" HorizontalAlignment="Center"
+                        Background="{DynamicResource AccentSubtleBrush}">
+                    <Path Width="34" Height="34" Stretch="Uniform" Stroke="{DynamicResource AccentTextBrush}"
+                          StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Data="M4.5,2 H13.5 V16 H4.5 Z M7,6 H11 M7,9 H11 M7,12 H9.5" />
+                </Border>
+                <TextBlock Text="No rules yet" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center"
+                           Margin="0,18,0,0" />
+                <TextBlock Text="Go to the Dashboard, select an app, and apply a limit or block to create your first rule."
+                           Style="{StaticResource SubText}" Margin="0,6,0,0" HorizontalAlignment="Center"
+                           TextAlignment="Center" MaxWidth="360" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" Margin="0,16,0,0"
+                      Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
+                      VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Rules}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:RuleItemViewModel}">
+                        <Border Margin="0,0,0,12" Padding="16">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDisabled}" Value="True">
+                                            <Setter Property="Opacity" Value="0.55" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="11" VerticalAlignment="Center"
+                                        Background="{DynamicResource SurfaceAltBrush}">
+                                    <Image Source="{Binding Icon}" Width="28" Height="28"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="14"
+                                                   VerticalAlignment="Center" />
+                                        <Border Style="{StaticResource Chip}" Margin="9,0,0,0">
+                                            <TextBlock Text="{Binding TypeText}" Style="{StaticResource ChipText}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Badge}" Margin="6,0,0,0"
+                                                Background="{DynamicResource AccentBrush}"
+                                                Visibility="{Binding HasSchedule, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="SCHEDULED" Style="{StaticResource BadgeText}" />
+                                        </Border>
+                                        <Border Style="{StaticResource Badge}" Margin="6,0,0,0"
+                                                Background="{DynamicResource DangerBrush}"
+                                                Visibility="{Binding IsDisabled, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="DISABLED" Style="{StaticResource BadgeText}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Secondary}" Style="{StaticResource SubText}" Margin="0,3,0,0"
+                                               TextTrimming="CharacterEllipsis" MaxWidth="520" HorizontalAlignment="Left" />
+                                    <TextBlock Style="{StaticResource SubText}" Margin="0,2,0,0" FontSize="11"
+                                               Foreground="{DynamicResource TextTertiaryBrush}"
+                                               Visibility="{Binding HasSchedule, Converter={StaticResource BoolToVis}}">
+                                        <Run Text="{Binding ScheduleText, Mode=OneWay}" /><Run Text="   ·   " /><Run Text="{Binding ScheduleActiveText, Mode=OneWay}" /><Run Text="   ·   next: " /><Run Text="{Binding NextText, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="2" Text="{Binding Summary}" VerticalAlignment="Center"
+                                           Margin="16,0" Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold" />
+
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
+                                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource SubText}"
+                                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <ToggleButton Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource GhostButton}" Content="Edit"
+                                            Command="{Binding EditCommand}" />
+                                    <Button Style="{StaticResource GhostButton}" Content="Duplicate" Margin="8,0,0,0"
+                                            Command="{Binding DuplicateCommand}" />
+                                    <Button Style="{StaticResource DangerGhostButton}" Content="Remove" Margin="8,0,0,0"
+                                            Command="{Binding RemoveCommand}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

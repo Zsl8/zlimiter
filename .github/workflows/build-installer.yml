@@ -1,0 +1,77 @@
+name: Build Windows Installer
+
+# Builds the REAL Setup.exe on a Windows runner and uploads it as a downloadable
+# artifact. Use this if you don't want to build locally - push the repo to GitHub,
+# run this workflow, and download ZLimiterSetup from the run's Artifacts.
+#
+# Trigger: manually (Actions tab -> Run workflow) or by pushing a v* tag.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write   # allow the tag build to attach the installer to a Release
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Download WinDivert (driver + dll)
+        shell: pwsh
+        run: |
+          $ver = '2.2.2'
+          $url = "https://github.com/basil00/WinDivert/releases/download/v$ver/WinDivert-$ver-A.zip"
+          Invoke-WebRequest -Uri $url -OutFile windivert.zip -UseBasicParsing
+          Expand-Archive windivert.zip -DestinationPath windivert -Force
+          New-Item -ItemType Directory -Force native | Out-Null
+          $dll = Get-ChildItem windivert -Recurse -Filter WinDivert.dll   | Where-Object { $_.FullName -match '\\x64\\' } | Select-Object -First 1
+          $sys = Get-ChildItem windivert -Recurse -Filter WinDivert64.sys | Select-Object -First 1
+          $cat = Get-ChildItem windivert -Recurse -Filter WinDivert64.cat | Select-Object -First 1
+          Copy-Item $dll.FullName native\WinDivert.dll -Force
+          Copy-Item $sys.FullName native\WinDivert64.sys -Force
+          if ($cat) { Copy-Item $cat.FullName native\WinDivert64.cat -Force }
+
+      - name: Publish self-contained (UI + service)
+        shell: pwsh
+        run: |
+          $out = 'publish/app'
+          dotnet publish src/ZLimiter.Service/ZLimiter.Service.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:DebugType=none -o $out
+          dotnet publish src/ZLimiter.UI/ZLimiter.UI.csproj          -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:DebugType=none -o $out
+          Copy-Item native\* $out -Force
+          Remove-Item "$out\PUT_WINDIVERT_FILES_HERE.txt" -ErrorAction SilentlyContinue
+
+      - name: Compile installer with Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc installer\zlimiter.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed." }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZLimiterSetup
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.exe

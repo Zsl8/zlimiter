@@ -1,0 +1,28 @@
+Place the WinDivert 2.2 redistributable files in THIS folder:
+
+    WinDivert.dll
+    WinDivert64.sys
+    WinDivert64.cat        (if present in the release)
+
+Where to get them
+-----------------
+1. Download "WinDivert-2.2.x-A.zip" from the official site:
+       https://reqrypt.org/windivert.html
+   (source repo: https://github.com/basil00/WinDivert — releases tab)
+
+2. Open the zip and go into the  x64\  folder.
+
+3. Copy WinDivert.dll and WinDivert64.sys (and WinDivert64.cat if present)
+   into this  native\  folder.
+
+The ZLimiter.Service project automatically copies everything in this folder
+next to ZLimiter.Service.exe at build time, so the driver is found at runtime.
+
+Notes
+-----
+* These are 64-bit binaries. ZLimiter builds x64 only.
+* The WinDivert driver is signed by its author and loads on standard
+  Windows 10/11 x64 — you do NOT need to enable test-signing or disable
+  Secure Boot.
+* Without these files the app still runs and MONITORS traffic, but the
+  limiting engine reports "shaping unavailable" and no caps are enforced.

@@ -1,0 +1,69 @@
+<UserControl x:Class="ZLimiter.UI.Views.AskPromptView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ZLimiter.UI.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:AskPromptViewModel}">
+
+    <Border Width="500" Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="16"
+            Padding="26" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Border.Effect>
+            <DropShadowEffect Color="{DynamicResource ShadowColor}" BlurRadius="40" ShadowDepth="8"
+                              Direction="270" Opacity="0.5" />
+        </Border.Effect>
+
+        <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource AccentSubtleBrush}"
+                        VerticalAlignment="Center">
+                    <Path Width="17" Height="17" Stretch="Uniform" Stroke="{DynamicResource AccentTextBrush}"
+                          StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Data="M9,2 A7,7 0 1 1 8.99,2 Z M2,9 H16 M9,2 C5.5,5 5.5,13 9,16 C12.5,13 12.5,5 9,2" />
+                </Border>
+                <TextBlock Text="An app wants to connect" FontFamily="{StaticResource UiFontDisplay}" FontSize="18"
+                           FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0" />
+            </StackPanel>
+            <TextBlock Text="No rule covers this app yet. Choose what to do."
+                       Style="{StaticResource SubText}" Margin="0,0,0,18" />
+
+            <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="11" Padding="15,13" Margin="0,0,0,18">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="46" Height="46" CornerRadius="11" Background="{DynamicResource SurfaceBrush}"
+                                VerticalAlignment="Center">
+                            <Image Source="{Binding Icon}" Width="32" Height="32"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                        <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding ProcessName, StringFormat='Process: {0}'}" Style="{StaticResource SubText}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding Path}" Style="{StaticResource SubText}" Margin="0,12,0,0"
+                               TextTrimming="CharacterEllipsis" MaxWidth="440" />
+                    <TextBlock Margin="0,8,0,0">
+                        <Run Text="To: " Foreground="{DynamicResource TextSecondaryBrush}" /><Run Text="{Binding Remote, Mode=OneWay}" FontWeight="SemiBold" />
+                        <Run Text="   " /><Run Text="{Binding Endpoint, Mode=OneWay}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <UniformGrid Columns="2" Margin="0,0,0,9">
+                <Button Content="Allow once" Style="{StaticResource AccentButton}" Margin="0,0,5,9" Command="{Binding AllowOnceCommand}" />
+                <Button Content="Block once" Style="{StaticResource SecondaryButton}" Margin="5,0,0,9" Command="{Binding BlockOnceCommand}" />
+                <Button Content="Always allow" Style="{StaticResource GhostButton}" Margin="0,0,5,0" Command="{Binding AlwaysAllowCommand}" />
+                <Button Content="Always block" Style="{StaticResource DangerButton}" Margin="5,0,0,0" Command="{Binding AlwaysBlockCommand}" />
+            </UniformGrid>
+
+            <Button Content="Create rule..." Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch"
+                    Margin="0,5,0,0" Command="{Binding CreateRuleCommand}" />
+
+            <TextBlock Text="Always allow / block is saved as a rule. If you don't choose, the default action applies after the timeout (Settings)."
+                       Style="{StaticResource SubText}" Margin="0,14,0,0" TextWrapping="Wrap" />
+        </StackPanel>
+    </Border>
+</UserControl>

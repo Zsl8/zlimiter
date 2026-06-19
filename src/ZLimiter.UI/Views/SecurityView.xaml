@@ -1,0 +1,217 @@
+<UserControl x:Class="ZLimiter.UI.Views.SecurityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ZLimiter.UI.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:SecurityViewModel}">
+
+    <Grid Margin="24,18,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Security" Style="{StaticResource Heading}" />
+            <TextBlock Text="{Binding AccountText, StringFormat='Signed in as {0}'}" Style="{StaticResource SubText}" />
+
+            <!-- Page-level notice: engine offline or a load error. Buttons stay clickable;
+                 if the engine is offline each action reports it. -->
+            <Border Margin="0,12,0,0" Padding="14,11" CornerRadius="10"
+                    Background="{DynamicResource WarnSubtleBrush}"
+                    BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1"
+                    Visibility="{Binding HasStatusBanner, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <Path Width="18" Height="18" Stretch="Uniform" VerticalAlignment="Top" Margin="0,1,11,0"
+                          StrokeThickness="1.6" Stroke="{DynamicResource DangerBrush}"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Data="M9,1.5 L16.5,15 H1.5 Z M9,7 V10.5 M9,12.6 V12.8" />
+                    <TextBlock Text="{Binding StatusBanner}" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <TabControl Grid.Row="1" Margin="0,16,0,0" Style="{StaticResource FlatTabs}">
+
+            <!-- REMOTE ADMINISTRATION -->
+            <TabItem Header="Remote administration" Style="{StaticResource TabPill}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left">
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="This PC" Style="{StaticResource Title}" Margin="0,0,0,10" />
+                                <Border Background="{DynamicResource WarnSubtleBrush}" CornerRadius="9" Padding="13,11" Margin="0,0,0,14">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Top" Margin="0,1,10,0"
+                                              StrokeThickness="1.6" Stroke="{DynamicResource WarnBrush}"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                              Data="M9,1.5 L16.5,15 H1.5 Z M9,7 V10.5 M9,12.6 V12.8" />
+                                        <TextBlock Style="{StaticResource SubText}" TextWrapping="Wrap"
+                                                   Text="Remote administration is OFF by default and never opens a port until you enable it and set a token. It binds to loopback (127.0.0.1) by default. Exposing it to the network sends the token over plaintext HTTP in this build - only do so on a trusted LAN or through a VPN / SSH tunnel. Anyone with the token can manage this PC's rules." />
+                                    </StackPanel>
+                                </Border>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                        <TextBlock Text="Enable remote administration" FontWeight="SemiBold" />
+                                        <TextBlock Text="A token must be generated first." Style="{StaticResource SubText}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" IsChecked="{Binding RemoteEnabled}" />
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="Bind address" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                        <TextBox Width="180" Text="{Binding BindAddress, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Port" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                        <TextBox Width="90" Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <TextBlock Text="A remote operator with the token may:" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                <CheckBox Content="View traffic" IsChecked="{Binding RViewTraffic}" Margin="0,0,0,8" />
+                                <CheckBox Content="View logs / statistics" IsChecked="{Binding RViewStats}" Margin="0,0,0,8" />
+                                <CheckBox Content="Create / edit / delete rules" IsChecked="{Binding REditRules}" Margin="0,0,0,8" />
+                                <CheckBox Content="Enable / disable limits" IsChecked="{Binding RToggleLimits}" Margin="0,0,0,14" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Button Content="Generate new token" Style="{StaticResource GhostButton}" Command="{Binding GenerateTokenCommand}" />
+                                    <Button Content="Save" Style="{StaticResource AccentButton}" Margin="8,0,0,0" Command="{Binding SaveRemoteCommand}" />
+                                    <TextBlock Text="{Binding RemoteStatus}" VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource SubText}" TextWrapping="Wrap" MaxWidth="320" />
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding HasGeneratedToken, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Access token (shown once - copy it now):" FontWeight="SemiBold" Margin="0,10,0,5" />
+                                    <TextBox Text="{Binding GeneratedToken, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Connect to a remote PC" Style="{StaticResource Title}" Margin="0,0,0,6" />
+                                <TextBlock Text="Manage another machine that has ZLimiter installed with remote administration enabled. Enter its address, port and token."
+                                           Style="{StaticResource SubText}" Margin="0,0,0,14" TextWrapping="Wrap" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock Text="Address" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                        <TextBox Width="170" Text="{Binding ConnAddress, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock Text="Port" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                        <TextBox Width="80" Text="{Binding ConnPortText, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Token" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                        <TextBox Width="260" Text="{Binding ConnToken, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <Button Content="Connect" Style="{StaticResource AccentButton}" Command="{Binding ConnectCommand}" />
+                                    <TextBlock Text="{Binding ConnStatus}" VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource SubText}" TextWrapping="Wrap" MaxWidth="420" />
+                                </StackPanel>
+
+                                <TextBlock Text="Remote rules" FontWeight="SemiBold" Margin="0,8,0,8" />
+                                <ItemsControl ItemsSource="{Binding RemoteRules}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:RemoteRuleRow}">
+                                            <Border Style="{StaticResource InsetPanel}" Padding="13,10" Margin="0,0,0,7">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Summary}" VerticalAlignment="Center" Margin="12,0"
+                                                               Foreground="{DynamicResource AccentTextBrush}" FontWeight="SemiBold" />
+                                                    <ToggleButton Grid.Column="2" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" IsChecked="{Binding Enabled}" />
+                                                    <Button Grid.Column="3" Content="Remove" Style="{StaticResource DangerGhostButton}" Margin="10,0,0,0" Command="{Binding RemoveCommand}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Text="Create a remote block rule (executable path):" FontWeight="SemiBold" Margin="0,10,0,5" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox Width="360" Text="{Binding NewBlockPath, UpdateSourceTrigger=PropertyChanged}" Tag="C:\Path\To\App.exe" />
+                                    <Button Content="Block on remote" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Command="{Binding AddRemoteBlockCommand}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- DEVELOPER API -->
+            <TabItem Header="Developer API" Style="{StaticResource TabPill}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,16,0,0">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Local developer API" Style="{StaticResource Title}" Margin="0,0,0,10" />
+                                <Border Style="{StaticResource InsetPanel}" Margin="0,0,0,14">
+                                    <TextBlock Style="{StaticResource SubText}" TextWrapping="Wrap"
+                                               Text="A REST API for scripting ZLimiter. OFF by default. It listens on 127.0.0.1 only - to reach it from another machine, use Remote Administration. Every request must send the bearer token below." />
+                                </Border>
+
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                        <TextBlock Text="Enable local API" FontWeight="SemiBold" />
+                                        <TextBlock Text="A token must be generated first." Style="{StaticResource SubText}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" IsChecked="{Binding ApiEnabled}" />
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                    <TextBlock Text="Port" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBox Width="90" Text="{Binding ApiPortText, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Button Content="Generate new token" Style="{StaticResource GhostButton}" Command="{Binding GenerateApiTokenCommand}" />
+                                    <Button Content="Save" Style="{StaticResource AccentButton}" Margin="8,0,0,0" Command="{Binding SaveApiCommand}" />
+                                    <TextBlock Text="{Binding ApiStatus}" VerticalAlignment="Center" Margin="12,0,0,0" Style="{StaticResource SubText}" TextWrapping="Wrap" MaxWidth="320" />
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding HasApiGeneratedToken, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="API token (shown once - copy it now):" FontWeight="SemiBold" Margin="0,10,0,5" />
+                                    <TextBox Text="{Binding ApiGeneratedToken, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Endpoints" Style="{StaticResource Title}" Margin="0,0,0,10" />
+                                <Border Style="{StaticResource InsetPanel}">
+                                    <TextBlock Style="{StaticResource SubText}" FontFamily="Consolas" TextWrapping="Wrap"
+                                               Text="GET  /api/v1/traffic        global + per-app traffic&#x0a;GET  /api/v1/apps           list processes&#x0a;GET  /api/v1/rules          list rules&#x0a;POST /api/v1/rules          create / edit / enable-disable (LimitRule JSON)&#x0a;POST /api/v1/rules/remove   delete  {&quot;executablePath&quot;:&quot;...&quot;}&#x0a;GET  /api/v1/stats          statistics summary&#x0a;GET  /api/v1/connections    connection history&#x0a;GET  /api/v1/events         connection log&#x0a;&#x0a;Header on every request:  Authorization: Bearer &lt;token&gt;" />
+                                </Border>
+                                <TextBlock Text="Full documentation and curl examples are in the README." Style="{StaticResource SubText}" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

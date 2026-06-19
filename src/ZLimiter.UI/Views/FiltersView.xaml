@@ -1,0 +1,229 @@
+<UserControl x:Class="ZLimiter.UI.Views.FiltersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ZLimiter.UI.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:FiltersViewModel}">
+
+    <UserControl.Resources>
+        <Style x:Key="FilterListItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,0,7" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="b" CornerRadius="9" Padding="12,11"
+                                Background="{DynamicResource SurfaceAltBrush}"
+                                BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="b" Property="BorderThickness" Value="1.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24,18,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Filters" Style="{StaticResource Heading}" />
+            <TextBlock Text="Reusable match definitions for app, path, IP, port, protocol, user, adapter, domain and direction. Reference them from rules to scope enforcement."
+                       Style="{StaticResource SubText}" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="310" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Master list -->
+            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,14,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
+                        <Button Content="New filter" Style="{StaticResource AccentButton}" Command="{Binding NewFilterCommand}" />
+                        <Button Content="Duplicate" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Command="{Binding DuplicateCommand}" />
+                        <Button Content="Delete" Style="{StaticResource DangerGhostButton}" Margin="8,0,0,0" Command="{Binding DeleteCommand}" />
+                    </StackPanel>
+
+                    <!-- Empty state -->
+                    <StackPanel DockPanel.Dock="Top" Margin="0,24,0,0" HorizontalAlignment="Center"
+                                Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                        <Border Width="56" Height="56" CornerRadius="15" HorizontalAlignment="Center"
+                                Background="{DynamicResource AccentSubtleBrush}">
+                            <Path Width="26" Height="26" Stretch="Uniform" Stroke="{DynamicResource AccentTextBrush}"
+                                  StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Data="M2.5,3.5 H15.5 L10.5,9 V14.5 L7.5,13 V9 Z" />
+                        </Border>
+                        <TextBlock Text="No filters yet" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                        <TextBlock Text="Click New filter to create one." Style="{StaticResource SubText}"
+                                   HorizontalAlignment="Center" Margin="0,4,0,0" TextAlignment="Center" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <ListBox ItemsSource="{Binding Filters}" SelectedItem="{Binding Selected}"
+                             Background="Transparent" BorderThickness="0"
+                             ItemContainerStyle="{StaticResource FilterListItem}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:FilterRowViewModel}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Summary}" Style="{StaticResource SubText}" FontSize="11.5"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center"
+                                                  IsChecked="{Binding Enabled}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Detail editor -->
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+                <Grid>
+                    <!-- No-selection empty state -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Visibility="{Binding HasSelection, Converter={StaticResource Inverse}}">
+                        <Border Width="64" Height="64" CornerRadius="18" HorizontalAlignment="Center"
+                                Background="{DynamicResource SurfaceAltBrush}">
+                            <Path Width="30" Height="30" Stretch="Uniform" Stroke="{DynamicResource TextSecondaryBrush}"
+                                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Data="M2.5,3.5 H15.5 L10.5,9 V14.5 L7.5,13 V9 Z" />
+                        </Border>
+                        <TextBlock Text="Select a filter to edit" FontSize="15" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" Margin="0,16,0,0" />
+                        <TextBlock Text="Choose a filter on the left, or create a new one."
+                                   Style="{StaticResource SubText}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding Editor}"
+                                  Visibility="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=Border}, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Name" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Bottom">
+                                    <TextBlock Text="Enabled" Style="{StaticResource SubText}" Margin="0,0,0,5" />
+                                    <ToggleButton Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="Description" FontWeight="SemiBold" Margin="0,0,0,5" />
+                            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                            <TextBlock Text="Tags (comma separated)" FontWeight="SemiBold" Margin="0,0,0,5" />
+                            <TextBox Text="{Binding TagsText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,18" />
+
+                            <TextBlock Text="MATCH CRITERIA" Style="{StaticResource SectionLabel}" Margin="0,0,0,10" />
+
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="App name (contains)" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                    <TextBox Text="{Binding AppName, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="Ports (e.g. 443, 80, 6000-6010)" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                    <TextBox Text="{Binding Ports, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="Executable path (exact, optional)" FontWeight="SemiBold" Margin="0,0,0,5" />
+                            <TextBox Text="{Binding ExecutablePath, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                            <TextBlock Text="IP rules (one per line: 1.2.3.4, 1.2.3.0/24, or 1.2.3.4-1.2.3.9)" FontWeight="SemiBold" Margin="0,0,0,5" />
+                            <TextBox Text="{Binding IpRulesText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
+                                     AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" VerticalContentAlignment="Top" />
+
+                            <TextBlock Text="Domains (one per line: youtube.com or *.discord.com)" FontWeight="SemiBold" Margin="0,0,0,5" />
+                            <TextBox Text="{Binding DomainsText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"
+                                     AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" VerticalContentAlignment="Top" />
+                            <Border Style="{StaticResource InsetPanel}" Margin="0,0,0,16">
+                                <TextBlock Style="{StaticResource SubText}" TextWrapping="Wrap"
+                                           Text="Domain matching resolves each domain to its current IP addresses and matches those. It is best-effort: a site can use many rotating CDN IPs, wildcards resolve via the parent domain, and modern encrypted traffic (DoH / encrypted SNI) may not reveal a hostname at all - so some traffic can slip through. Pair domains with IP rules for stronger coverage." />
+                            </Border>
+
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="Protocol" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                    <ComboBox ItemsSource="{Binding ProtocolOptions}" SelectedIndex="{Binding ProtocolIndex}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="Direction" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                    <ComboBox ItemsSource="{Binding DirectionOptions}" SelectedIndex="{Binding DirectionIndex}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="Windows user (best-effort)" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                    <TextBox Text="{Binding WindowsUser, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="Adapter / profile (best-effort)" FontWeight="SemiBold" Margin="0,0,0,5" />
+                                    <TextBox Text="{Binding Adapter, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Button Content="Save filter" Style="{StaticResource AccentButton}" Command="{Binding SaveCommand}" />
+                                <Button Content="Test match" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Command="{Binding PreviewCommand}" />
+                                <Button Content="Create block rule" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Command="{Binding CreateBlockRuleCommand}" />
+                                <Button Content="Create limit rule" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Command="{Binding CreateLimitRuleCommand}" />
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding Status}" Style="{StaticResource SubText}"
+                                       Foreground="{DynamicResource AccentTextBrush}" Margin="2,0,0,6" TextWrapping="Wrap" />
+
+                            <Border Style="{StaticResource InsetPanel}"
+                                    Visibility="{Binding PreviewText, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding PreviewText}" Style="{StaticResource SubText}" TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

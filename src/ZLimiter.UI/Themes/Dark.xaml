@@ -1,0 +1,64 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- ============================================================== -->
+    <!-- ZLimiter - DARK theme tokens (Windows 11 Fluent, teal accent)  -->
+    <!-- Keys mirror Light.xaml EXACTLY so the theme can be hot-swapped  -->
+    <!-- (ThemeManager replaces slot 0). Controls.xaml binds these via   -->
+    <!-- DynamicResource, so every key here must also exist in Light.    -->
+    <!-- ============================================================== -->
+
+    <!-- Surfaces / elevation -->
+    <SolidColorBrush x:Key="BackgroundBrush"     Color="#FF15171C" /> <!-- app canvas        -->
+    <SolidColorBrush x:Key="SidebarBrush"        Color="#FF101216" /> <!-- nav rail          -->
+    <SolidColorBrush x:Key="SurfaceBrush"        Color="#FF1B1E25" /> <!-- card / elevation 1 -->
+    <SolidColorBrush x:Key="SurfaceAltBrush"     Color="#FF22262E" /> <!-- inset / input bg  -->
+    <SolidColorBrush x:Key="SurfaceRaisedBrush"  Color="#FF272C35" /> <!-- popup / flyout    -->
+    <SolidColorBrush x:Key="SurfaceHoverBrush"   Color="#FF2A2F39" /> <!-- hover fill        -->
+
+    <!-- Borders -->
+    <SolidColorBrush x:Key="BorderBrush2"        Color="#FF2C313B" /> <!-- default hairline  -->
+    <SolidColorBrush x:Key="BorderStrongBrush"   Color="#FF3B4250" /> <!-- emphasised border -->
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextPrimaryBrush"    Color="#FFEDEFF4" />
+    <SolidColorBrush x:Key="TextSecondaryBrush"  Color="#FF9AA3B2" />
+    <SolidColorBrush x:Key="TextTertiaryBrush"   Color="#FF6C7480" />
+
+    <!-- Accent (teal / emerald) -->
+    <SolidColorBrush x:Key="AccentBrush"         Color="#FF13B89E" /> <!-- brand: indicators, borders, toggles -->
+    <SolidColorBrush x:Key="AccentHoverBrush"    Color="#FF22C9AE" />
+    <SolidColorBrush x:Key="AccentPressedBrush"  Color="#FF0FA189" />
+    <SolidColorBrush x:Key="AccentTextBrush"     Color="#FF2BD0B4" /> <!-- accent text/links on dark surfaces -->
+    <SolidColorBrush x:Key="AccentSubtleBrush"   Color="#2613B89E" /> <!-- ~15% tint: selection / nav / row -->
+    <SolidColorBrush x:Key="AccentFillBrush"     Color="#FF0E9A84" /> <!-- solid primary-button fill -->
+    <SolidColorBrush x:Key="AccentFillHoverBrush" Color="#FF12AD94" />
+    <SolidColorBrush x:Key="AccentFillPressedBrush" Color="#FF0B8472" />
+    <SolidColorBrush x:Key="OnAccentBrush"       Color="#FFFFFFFF" /> <!-- text/icon on accent fill -->
+
+    <!-- Primary-button hero gradient (subtle Fluent depth) -->
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#FF13B09A" />
+        <GradientStop Offset="1" Color="#FF0C8E7B" />
+    </LinearGradientBrush>
+
+    <!-- Status / semantic -->
+    <SolidColorBrush x:Key="ActiveBrush"         Color="#FF2BD48F" /> <!-- network active / download / success -->
+    <SolidColorBrush x:Key="IdleBrush"           Color="#FF565E6B" /> <!-- idle / neutral -->
+    <SolidColorBrush x:Key="DangerBrush"         Color="#FFEF5350" />
+    <SolidColorBrush x:Key="DangerHoverBrush"    Color="#FFF36B68" />
+    <SolidColorBrush x:Key="DangerSubtleBrush"   Color="#26EF5350" />
+    <SolidColorBrush x:Key="WarnBrush"           Color="#FFE6A23C" /> <!-- ask / caution (amber) -->
+    <SolidColorBrush x:Key="WarnSubtleBrush"     Color="#26E6A23C" />
+    <SolidColorBrush x:Key="SuccessSubtleBrush"  Color="#262BD48F" />
+
+    <!-- Badges / rows -->
+    <SolidColorBrush x:Key="LimitedRowBrush"     Color="#1F3B82F6" /> <!-- limited row tint -->
+    <SolidColorBrush x:Key="LimitedBadgeBrush"   Color="#FF3B82F6" /> <!-- limited = blue   -->
+
+    <!-- Scrollbars -->
+    <SolidColorBrush x:Key="ScrollThumbBrush"      Color="#FF3A404C" />
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#FF4B5360" />
+
+    <!-- Shadow color for DropShadowEffect (opacity set per-effect) -->
+    <Color x:Key="ShadowColor">#FF000000</Color>
+</ResourceDictionary>

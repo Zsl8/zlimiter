@@ -1,0 +1,311 @@
+<UserControl x:Class="ZLimiter.UI.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ZLimiter.UI.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:DashboardViewModel}">
+
+    <Grid Margin="24,18,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Dashboard" Style="{StaticResource Heading}" />
+            <TextBlock Text="Limited and blocked apps are pinned to the top. Right-click a row for quick actions."
+                       Style="{StaticResource SubText}" />
+        </StackPanel>
+
+        <!-- Summary cards -->
+        <Grid Grid.Row="1" Margin="0,18,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Current download -->
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="15,13" Margin="0,0,12,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" VerticalAlignment="Center"
+                            Background="{DynamicResource SuccessSubtleBrush}">
+                        <Path Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource ActiveBrush}"
+                              StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              Data="M9,2 V12 M5,8.5 L9,12.5 L13,8.5 M3.5,15.5 H14.5" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="DOWNLOAD" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="{Binding GlobalDownloadText}" Style="{StaticResource StatNumber}" FontSize="18"
+                                   Foreground="{DynamicResource ActiveBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Current upload -->
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="15,13" Margin="0,0,12,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" VerticalAlignment="Center"
+                            Background="{DynamicResource AccentSubtleBrush}">
+                        <Path Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource AccentTextBrush}"
+                              StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              Data="M9,12.5 V2.5 M5,6 L9,2 L13,6 M3.5,15.5 H14.5" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="UPLOAD" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="{Binding GlobalUploadText}" Style="{StaticResource StatNumber}" FontSize="18"
+                                   Foreground="{DynamicResource AccentTextBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Active rules -->
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="15,13" Margin="0,0,12,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" VerticalAlignment="Center"
+                            Background="{DynamicResource AccentSubtleBrush}">
+                        <Path Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource AccentTextBrush}"
+                              StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              Data="M5.5,4.5 H15 M5.5,9 H15 M5.5,13.5 H15 M2.5,4.5 V4.6 M2.5,9 V9.1 M2.5,13.5 V13.6" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="ACTIVE RULES" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="{Binding ActiveRulesCount}" Style="{StaticResource StatNumber}" FontSize="20" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Blocked apps -->
+            <Border Grid.Column="3" Style="{StaticResource Card}" Padding="15,13" Margin="0,0,12,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" VerticalAlignment="Center"
+                            Background="{DynamicResource DangerSubtleBrush}">
+                        <Path Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource DangerBrush}"
+                              StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              Data="M9,2 A7,7 0 1 1 8.99,2 Z M4,4 L14,14" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="BLOCKED" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="{Binding BlockedAppsCount}" Style="{StaticResource StatNumber}" FontSize="20"
+                                   Foreground="{DynamicResource DangerBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Total traffic -->
+            <Border Grid.Column="4" Style="{StaticResource Card}" Padding="15,13">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10" VerticalAlignment="Center"
+                            Background="{DynamicResource SurfaceAltBrush}">
+                        <Path Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource TextSecondaryBrush}"
+                              StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              Data="M5,11 V2.5 M2.5,5 L5,2 L7.5,5 M13,7 V15.5 M10.5,13 L13,16 L15.5,13" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="TOTAL TRAFFIC" Style="{StaticResource SectionLabel}" />
+                        <TextBlock Text="{Binding SessionTotalText}" Style="{StaticResource StatNumber}" FontSize="18"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="2" Margin="0,18,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0" Width="340" HorizontalAlignment="Left">
+                <TextBox Padding="36,7,12,7" Tag="Search apps, process or PID"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                <Path Width="15" Height="15" Stretch="Uniform" IsHitTestVisible="False"
+                      HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
+                      Stroke="{DynamicResource TextTertiaryBrush}" StrokeThickness="1.6"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      Data="M7,1.5 A5,5 0 1 1 6.99,1.5 Z M10.6,10.6 L15,15" />
+            </Grid>
+            <CheckBox Grid.Column="1" Content="Only active / limited" VerticalAlignment="Center"
+                      IsChecked="{Binding OnlyActive}" />
+        </Grid>
+
+        <!-- Table -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
+            <DataGrid ItemsSource="{Binding ProcessView}"
+                      SelectedItem="{Binding SelectedProcess, Mode=TwoWay}"
+                      VirtualizingPanel.IsVirtualizing="True"
+                      VirtualizingPanel.VirtualizationMode="Recycling">
+
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasLimitText}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource LimitedRowBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="APPLICATION" Width="2.6*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:ProcessRowViewModel}">
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Limit app..." Command="{Binding LimitCommand}" />
+                                            <MenuItem Header="Block (deny internet)" Command="{Binding BlockCommand}" />
+                                            <MenuItem Header="Allow (explicit)" Command="{Binding AllowCommand}" />
+                                            <MenuItem Header="Ask on connect" Command="{Binding AskCommand}" />
+                                            <Separator />
+                                            <MenuItem Header="Create quota..." Command="{Binding QuotaCommand}" />
+                                            <MenuItem Header="Ignore this app..." Command="{Binding IgnoreCommand}" />
+                                            <Separator />
+                                            <MenuItem Header="Edit rule..." Command="{Binding EditCommand}" />
+                                            <MenuItem Header="Duplicate rule..." Command="{Binding DuplicateCommand}" />
+                                            <MenuItem Header="View info" Command="{Binding ViewInfoCommand}" />
+                                            <MenuItem Header="Clear rule" Command="{Binding RemoveRuleCommand}" />
+                                        </ContextMenu>
+                                    </StackPanel.ContextMenu>
+
+                                    <Border Width="3" CornerRadius="2" Margin="0,8,10,8"
+                                            Background="{DynamicResource LimitedBadgeBrush}"
+                                            Visibility="{Binding HasLimitText, Converter={StaticResource BoolToVis}}" />
+
+                                    <Grid Width="11" Height="11" Margin="0,0,11,0" VerticalAlignment="Center">
+                                        <Ellipse Width="11" Height="11" Opacity="0.3">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{DynamicResource IdleBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                            <Setter Property="Fill" Value="{DynamicResource ActiveBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <Ellipse Width="7" Height="7" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{DynamicResource IdleBrush}" />
+                                                    <Setter Property="ToolTip" Value="No current network usage" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                            <Setter Property="Fill" Value="{DynamicResource ActiveBrush}" />
+                                                            <Setter Property="ToolTip" Value="Active network usage" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                    </Grid>
+
+                                    <Image Source="{Binding Icon}" Width="26" Height="26"
+                                           RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
+
+                                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock Text="{Binding SecondaryText}" Style="{StaticResource SubText}" FontSize="11.5"
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="320" />
+                                    </StackPanel>
+
+                                    <!-- Identity hint -->
+                                    <Border Style="{StaticResource Chip}" Margin="10,0,0,0"
+                                            Visibility="{Binding HasKind, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{Binding Kind}" Style="{StaticResource ChipText}" />
+                                    </Border>
+
+                                    <!-- Rule badge: BLOCKED / ALLOWED / ASK / LIMITED -->
+                                    <Border Margin="8,0,0,0"
+                                            Visibility="{Binding HasBadge, Converter={StaticResource BoolToVis}}">
+                                        <Border.Style>
+                                            <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                                                <Setter Property="Background" Value="{DynamicResource LimitedBadgeBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding BadgeKind}" Value="block">
+                                                        <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding BadgeKind}" Value="allow">
+                                                        <Setter Property="Background" Value="{DynamicResource ActiveBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding BadgeKind}" Value="ask">
+                                                        <Setter Property="Background" Value="{DynamicResource WarnBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding BadgeText}" Style="{StaticResource BadgeText}" />
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="0.7*" />
+
+                    <DataGridTemplateColumn Header="DOWNLOAD" Width="1*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:ProcessRowViewModel}">
+                                <TextBlock Text="{Binding DownloadSpeedText}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource ActiveBrush}" />
+                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn Header="UPLOAD" Width="1*" Binding="{Binding UploadSpeedText}" />
+                    <DataGridTextColumn Header="DOWN TOTAL" Width="1*" Binding="{Binding TotalDownloadedText}" />
+                    <DataGridTextColumn Header="UP TOTAL" Width="1*" Binding="{Binding TotalUploadedText}" />
+                    <DataGridTextColumn Header="RULE" Width="1.4*" Binding="{Binding CurrentRuleText}" />
+
+                    <DataGridTemplateColumn Header="" Width="Auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:ProcessRowViewModel}">
+                                <Button Content="Edit" Style="{StaticResource GhostButton}"
+                                        Padding="14,6" Margin="6,0" Command="{Binding EditCommand}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

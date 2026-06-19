@@ -1,0 +1,51 @@
+ZLimiter — End User License Agreement
+=====================================
+
+Copyright (c) 2026 ZLimiter.
+
+ZLimiter is a per-application network monitoring and bandwidth-limiting tool for
+Windows. By installing or using this software you agree to the terms below.
+
+1. GRANT OF LICENSE
+   You are granted a non-exclusive, royalty-free license to install and use
+   ZLimiter on computers you own or are authorized to administer, for personal
+   or internal business use.
+
+2. WHAT THE SOFTWARE DOES
+   ZLimiter monitors local network usage per process and applies the speed limits
+   that you configure. It operates entirely on the local machine. It does not
+   collect, transmit, or sell any personal data, and contains no advertising or
+   telemetry. A background Windows service performs monitoring and limiting; it is
+   fully visible in the Services console and can be removed by the uninstaller.
+
+3. ADMINISTRATIVE COMPONENTS
+   To monitor and shape traffic, ZLimiter installs a background service and uses a
+   packet-filtering driver (WinDivert). These run with system privileges. The
+   installer requests Administrator rights for this purpose only.
+
+4. THIRD-PARTY COMPONENTS
+   ZLimiter redistributes the WinDivert user-mode library and driver
+   (https://reqrypt.org/windivert.html), which is licensed separately by its
+   authors under the GNU LGPL v3 / GPL v3. Your use of the bundled WinDivert
+   components is subject to that license, a copy of which is available from the
+   WinDivert project. ZLimiter also runs on the .NET runtime, redistributed under
+   the MIT License by Microsoft.
+
+5. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. THROTTLING NETWORK
+   TRAFFIC MAY AFFECT THE BEHAVIOR OF OTHER APPLICATIONS; YOU USE IT AT YOUR OWN
+   RISK.
+
+6. LIMITATION OF LIABILITY
+   IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+   LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+7. UNINSTALLATION
+   You may uninstall ZLimiter at any time from "Apps & features" or the Start
+   menu uninstaller. Uninstalling stops and removes the background service and the
+   packet-filtering driver service. Your saved rules are kept unless you choose to
+   remove application data during uninstall.
+
+If you do not agree to these terms, do not install the software.

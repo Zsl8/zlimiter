@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ZLimiter.Core
+    Shared library used by BOTH the UI and the Service.
+    Contains: data models, IPC contracts, native interop (WinDivert + iphlpapi),
+    the token-bucket rate limiter, the flow->PID table, and the JSON rule store.
+    Targets net8.0-windows because it calls Win32 APIs. x64 only because the
+    WinDivert driver/DLL we ship is 64-bit.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Local traffic-history database (bundles its own native sqlite, so the
+         self-contained publish needs no system SQLite). -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.10" />
+  </ItemGroup>
+
+</Project>

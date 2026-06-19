@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <!--
+    ZLimiter.Service
+    The privileged background engine. Runs as a .NET Worker so it can be hosted
+    either as a console app (for debugging) OR installed as a Windows Service
+    (sc.exe create). It performs ETW monitoring + WinDivert shaping and exposes
+    a named-pipe IPC API to the UI.
+
+    Requires Administrator (ETW kernel session + WinDivert driver load).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>ZLimiter.Service</RootNamespace>
+    <AssemblyName>ZLimiter.Service</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Generic host (BackgroundService, Host.CreateApplicationBuilder). -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
+    <!-- TraceEvent is the standard, Microsoft-maintained ETW library for .NET. -->
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.1.9" />
+    <!-- Lets the worker run as a real Windows Service. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.0" />
+    <!-- Console + Windows Event Log sinks. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.EventLog" Version="8.0.0" />
+    <!-- PipeSecurity / NamedPipeServerStreamAcl for ACL'd local pipe. -->
+    <PackageReference Include="System.IO.Pipes.AccessControl" Version="5.0.0" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ZLimiter.Core\ZLimiter.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    The WinDivert native files must sit next to the service .exe at runtime.
+    Place WinDivert.dll, WinDivert64.sys (and WinDivert64.cat) in a folder named
+    'native' beside the solution, and they will be copied to the output.
+    See README for where to download them.
+  -->
+  <ItemGroup>
+    <None Include="..\..\native\**\*.*" Condition="Exists('..\..\native')">
+      <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

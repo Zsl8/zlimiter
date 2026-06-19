@@ -1,0 +1,276 @@
+<UserControl x:Class="ZLimiter.UI.Views.ConnectionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ZLimiter.UI.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance vm:ConnectionsViewModel}">
+
+    <Grid Margin="24,18,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Connections" Style="{StaticResource Heading}" />
+                <TextBlock Text="Live and historical connections, plus an event log. Stored locally on this PC."
+                           Style="{StaticResource SubText}" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="{Binding Summary}" VerticalAlignment="Bottom"
+                       Style="{StaticResource SubText}" />
+        </Grid>
+
+        <TabControl Grid.Row="1" Margin="0,16,0,0" Style="{StaticResource FlatTabs}">
+
+            <!-- HISTORY -->
+            <TabItem Header="History" Style="{StaticResource TabPill}">
+                <Grid Margin="0,16,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+                        <Grid Width="300">
+                            <TextBox Padding="36,7,12,7" Tag="Search app, IP, host or port"
+                                     Text="{Binding ConnSearch, UpdateSourceTrigger=PropertyChanged}" />
+                            <Path Width="15" Height="15" Stretch="Uniform" IsHitTestVisible="False"
+                                  HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
+                                  Stroke="{DynamicResource TextTertiaryBrush}" StrokeThickness="1.6"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M7,1.5 A5,5 0 1 1 6.99,1.5 Z M10.6,10.6 L15,15" />
+                        </Grid>
+                        <ComboBox Width="170" Margin="10,0,0,0"
+                                  ItemsSource="{Binding StatusFilters}" SelectedIndex="{Binding StatusIndex}" />
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
+                        <Grid>
+                            <DataGrid ItemsSource="{Binding Connections}"
+                                      VirtualizingPanel.IsVirtualizing="True"
+                                      VirtualizingPanel.VirtualizationMode="Recycling">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="APPLICATION" Width="2*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:ConnRowViewModel}">
+                                                <StackPanel Orientation="Horizontal" Margin="0,4">
+                                                    <StackPanel.ContextMenu>
+                                                        <ContextMenu>
+                                                            <MenuItem Header="Limit app..." Command="{Binding LimitCommand}" />
+                                                            <MenuItem Header="Block app" Command="{Binding BlockCommand}" />
+                                                            <MenuItem Header="Ignore this traffic..." Command="{Binding IgnoreCommand}" />
+                                                            <Separator />
+                                                            <MenuItem Header="Create filter from this connection" Command="{Binding CreateFilterCommand}" />
+                                                            <MenuItem Header="View info" Command="{Binding ViewInfoCommand}" />
+                                                        </ContextMenu>
+                                                    </StackPanel.ContextMenu>
+                                                    <Image Source="{Binding Icon}" Width="24" Height="24"
+                                                           RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center" />
+                                                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding AppName}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource SubText}" FontSize="11.5"
+                                                                   TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTemplateColumn Header="REMOTE" Width="1.6*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:ConnRowViewModel}">
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding RemoteText}" TextTrimming="CharacterEllipsis" MaxWidth="220" />
+                                                    <TextBlock Text="{Binding RemoteSub}" Style="{StaticResource SubText}" FontSize="11.5" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTextColumn Header="LOCATION" Width="1.3*" Binding="{Binding Location}" />
+                                    <DataGridTextColumn Header="PROTO" Width="0.6*" Binding="{Binding ProtocolText}" />
+                                    <DataGridTextColumn Header="R.PORT" Width="0.7*" Binding="{Binding RemotePort}" />
+                                    <DataGridTextColumn Header="L.PORT" Width="0.7*" Binding="{Binding LocalPort}" />
+                                    <DataGridTextColumn Header="SENT" Width="0.9*" Binding="{Binding SentText}" />
+                                    <DataGridTextColumn Header="RECEIVED" Width="0.9*" Binding="{Binding RecvText}" />
+                                    <DataGridTextColumn Header="DURATION" Width="0.9*" Binding="{Binding DurationText}" />
+                                    <DataGridTextColumn Header="LAST SEEN" Width="1.2*" Binding="{Binding LastSeenText}" />
+
+                                    <DataGridTemplateColumn Header="STATUS" Width="0.9*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:ConnRowViewModel}">
+                                                <Border HorizontalAlignment="Left">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                                                            <Setter Property="Background" Value="{DynamicResource IdleBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource ActiveBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource BadgeText}" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <!-- Empty state -->
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,40"
+                                        IsHitTestVisible="False">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Connections.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <Border Width="64" Height="64" CornerRadius="18" HorizontalAlignment="Center"
+                                        Background="{DynamicResource AccentSubtleBrush}">
+                                    <Path Width="30" Height="30" Stretch="Uniform" Stroke="{DynamicResource AccentTextBrush}"
+                                          StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Data="M9,2 A7,7 0 1 1 8.99,2 Z M2,9 H16 M9,2 C5.5,5 5.5,13 9,16 C12.5,13 12.5,5 9,2" />
+                                </Border>
+                                <TextBlock Text="No connections yet" FontSize="15" FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" Margin="0,16,0,0" />
+                                <TextBlock Text="Connections appear here as your apps reach the network."
+                                           Style="{StaticResource SubText}" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- LOG -->
+            <TabItem Header="Event log" Style="{StaticResource TabPill}">
+                <Grid Margin="0,16,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+                        <Grid Width="260">
+                            <TextBox Padding="36,7,12,7" Tag="Search events"
+                                     Text="{Binding EventSearch, UpdateSourceTrigger=PropertyChanged}" />
+                            <Path Width="15" Height="15" Stretch="Uniform" IsHitTestVisible="False"
+                                  HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
+                                  Stroke="{DynamicResource TextTertiaryBrush}" StrokeThickness="1.6"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M7,1.5 A5,5 0 1 1 6.99,1.5 Z M10.6,10.6 L15,15" />
+                        </Grid>
+                        <ComboBox Width="150" Margin="10,0,0,0"
+                                  ItemsSource="{Binding EventTypeFilters}" SelectedIndex="{Binding EventTypeIndex}" />
+                        <ComboBox Width="150" Margin="10,0,0,0"
+                                  ItemsSource="{Binding TimeRangeFilters}" SelectedIndex="{Binding TimeRangeIndex}" />
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
+                        <Grid>
+                            <DataGrid ItemsSource="{Binding Events}"
+                                      VirtualizingPanel.IsVirtualizing="True"
+                                      VirtualizingPanel.VirtualizationMode="Recycling">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="TIME" Width="1.3*" Binding="{Binding TimeText}" />
+
+                                    <DataGridTemplateColumn Header="EVENT" Width="1.3*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:EventRowViewModel}">
+                                                <Border HorizontalAlignment="Left">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                                                            <Setter Property="Background" Value="{DynamicResource IdleBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding BadgeKind}" Value="blocked">
+                                                                    <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding BadgeKind}" Value="allowed">
+                                                                    <Setter Property="Background" Value="{DynamicResource ActiveBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding BadgeKind}" Value="limited">
+                                                                    <Setter Property="Background" Value="{DynamicResource LimitedBadgeBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding BadgeKind}" Value="rule">
+                                                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding TypeText}" Style="{StaticResource BadgeText}" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTemplateColumn Header="APPLICATION" Width="1.8*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:EventRowViewModel}">
+                                                <StackPanel Orientation="Horizontal" Margin="0,4">
+                                                    <StackPanel.ContextMenu>
+                                                        <ContextMenu>
+                                                            <MenuItem Header="Limit app..." Command="{Binding LimitCommand}" />
+                                                            <MenuItem Header="Block app" Command="{Binding BlockCommand}" />
+                                                            <MenuItem Header="Ignore this traffic..." Command="{Binding IgnoreCommand}" />
+                                                            <Separator />
+                                                            <MenuItem Header="Create filter from this connection" Command="{Binding CreateFilterCommand}" />
+                                                            <MenuItem Header="View info" Command="{Binding ViewInfoCommand}" />
+                                                        </ContextMenu>
+                                                    </StackPanel.ContextMenu>
+                                                    <Image Source="{Binding Icon}" Width="20" Height="20"
+                                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                                    <TextBlock Text="{Binding AppName}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTextColumn Header="REMOTE" Width="2*" Binding="{Binding Detail}" />
+                                    <DataGridTextColumn Header="LOCATION" Width="1.2*" Binding="{Binding Location}" />
+                                    <DataGridTextColumn Header="RULE" Width="1.2*" Binding="{Binding RuleName}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <!-- Empty state -->
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,40"
+                                        IsHitTestVisible="False">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Events.Count}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <Border Width="64" Height="64" CornerRadius="18" HorizontalAlignment="Center"
+                                        Background="{DynamicResource AccentSubtleBrush}">
+                                    <Path Width="30" Height="30" Stretch="Uniform" Stroke="{DynamicResource AccentTextBrush}"
+                                          StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Data="M4.5,2 H13.5 V16 H4.5 Z M7,6 H11 M7,9 H11 M7,12 H9.5" />
+                                </Border>
+                                <TextBlock Text="No events logged yet" FontSize="15" FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" Margin="0,16,0,0" />
+                                <TextBlock Text="Blocks, allows and rule changes will be listed here."
+                                           Style="{StaticResource SubText}" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>
