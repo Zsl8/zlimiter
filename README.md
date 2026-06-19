@@ -20,20 +20,6 @@ install nothing else.**
 
 ---
 
-## Screenshots
-
-> _Screenshots coming soon._
->
-> Drop images into a `docs/screenshots/` folder and reference them here, for example:
->
-> <!--
-> | Dashboard | Rules | Settings |
-> |---|---|---|
-> | ![Dashboard](docs/screenshots/dashboard.png) | ![Rules](docs/screenshots/rules.png) | ![Settings](docs/screenshots/settings.png) |
-> -->
-
----
-
 ## Features
 
 - **Live dashboard** of processes with real-time network activity (icon, name, PID,
